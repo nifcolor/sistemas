@@ -64,8 +64,8 @@ function layout(t,x){
  let y=0;const n=t.systems.length,an=[];
  t.systems.forEach(s=>{
   s.px=t.x+(n>1?t.ww+32:t.w-2);
-  s.bx=Math.max(s.px+Math.max(60,Math.max(...wrap(s.name).map(l=>l.length))*7.5+22),t.x+t.ww+16);
-  const T=s.terms;T.forEach(c=>layout(c,s.bx+28));
+  s.bx=Math.max(s.px+Math.max(38,Math.max(...wrap(s.name).map(l=>tw(l)))+18),t.x+t.ww+16);
+  const T=s.terms;if(!T.length){s.co=[];s.offA=ROW/2;s.base=y;an.push(y+ROW/2);y+=ROW;maxX=Math.max(maxX,s.bx+4);return}T.forEach(c=>layout(c,s.bx+24));
   const eq=T.every(c=>!c.systems.length);let D=0;if(eq)for(let i=0;i<T.length-1;i++)D=Math.max(D,T[i].h-T[i].off+T[i+1].off);
   let top=0;s.co=T.map((c,k)=>{if(eq)return T[0].off+k*D-c.off;const v=top;top+=c.h;return v});
   {const L=T.length-1;s.offA=(s.co[0]+T[0].off+s.co[L]+T[L].off)/2}
@@ -75,16 +75,16 @@ function layout(t,x){
 }
 function place(t,y0){t.y0=y0;t.y=y0+t.off;t.systems.forEach(s=>{s.ay=y0+s.base+s.offA;s.terms.forEach((c,k)=>place(c,y0+s.base+s.co[k]))})}
 function build(c){
- maxX=0;layout(root,20);place(root,10);
+ maxX=0;layout(root,20);place(root,22);
  const st=`stroke:${c.ink};fill:none;stroke-width:1.3`;let o='';
  (function walk(t){
   const n=t.systems.length;
-  if(n>1){const b=t.x+t.ww+20,y1=t.systems[0].ay-14,y2=t.systems[n-1].ay+14,m=t.y,r=12;if(t.ww>t.w+8)o+=`<line style="${st}" x1="${t.x+t.w-2}" y1="${t.y}" x2="${b-12}" y2="${t.y}"/>`;
+  if(n>1){const b=t.x+t.ww+20,y1=t.systems[0].ay-26,y2=t.systems[n-1].ay+26,m=t.y,r=12;if(t.ww>t.w+8)o+=`<line style="${st}" x1="${t.x+t.w-2}" y1="${t.y}" x2="${b-12}" y2="${t.y}"/>`;
    o+=`<path style="${st}" d="M${b+r} ${y1}Q${b} ${y1} ${b} ${y1+r}L${b} ${m-r}Q${b} ${m} ${b-r} ${m}Q${b} ${m} ${b} ${m+r}L${b} ${y2-r}Q${b} ${y2} ${b+r} ${y2}"/>`}
   t.systems.forEach(s=>{
    o+=`<line style="${st}" x1="${s.px}" y1="${s.ay}" x2="${s.bx}" y2="${s.ay}" marker-end="url(#a)"/>`+(c.ui?`<line class="t" data-sid="${s.id}" data-owner="${t.id}" x1="${s.px}" y1="${s.ay}" x2="${s.bx}" y2="${s.ay}" style="stroke:transparent;stroke-width:14"/>`:'');
-   if(s.name){const L=wrap(s.name);o+=`<text class="t" data-sid="${s.id}" data-owner="${t.id}" style="font-size:11px;letter-spacing:.04em;fill:${c.ink};${c.ui&&info(s)?'text-decoration:underline dotted;':''}">${L.map((l,i)=>`<tspan x="${s.px+4}" y="${s.ay-6-(L.length-1-i)*13}">${esc(l)}</tspan>`).join('')}</text>`}
-   const f=s.terms[0].y,l=s.terms[s.terms.length-1].y;
+   if(s.name){const L=wrap(s.name);o+=`<text class="t" data-sid="${s.id}" data-owner="${t.id}" style="font-size:15px;fill:${c.ink};${c.ui&&info(s)?'text-decoration:underline dotted;':''}">${L.map((l,i)=>`<tspan x="${s.px+2}" y="${s.ay-6-(L.length-1-i)*17}">${esc(l)}</tspan>`).join('')}</text>`}
+   const f=s.terms.length?s.terms[0].y:0,l=s.terms.length?s.terms[s.terms.length-1].y:0;
    if(s.terms.length>1)o+=`<line style="${st}" x1="${s.bx}" y1="${f}" x2="${s.bx}" y2="${l}"/>`;
    s.terms.forEach(k=>{o+=`<line style="${st}" x1="${s.bx}" y1="${k.y}" x2="${k.x-4}" y2="${k.y}"/>`;walk(k)})});
   const on=t.id===sel&&c.ui;
@@ -93,8 +93,8 @@ function build(c){
   if(c.ui&&info(t))o+=`<circle cx="${t.x-2}" cy="${t.y-13-t.e}" r="3" style="fill:${c.acc}"/>`;
   if(t.st.length){const fs=`dominant-baseline="central" style="font-size:14px;fill:${c.ink}"`,fi=`dominant-baseline="central" style="font-size:14px;font-style:${t.ital?'italic':'normal'};fill:${c.ink}"`;o+=`<text x="${t.x+2}" y="${t.y+17+t.e}" ${fs}>↘</text>`;t.st.forEach((l,i)=>{o+=`<text x="${t.x+20}" y="${t.y+17+t.e+i*LH}" ${fi}>${esc(l)}</text>`})}
  })(root);
- const W=maxX+30,H=root.h+20;curW=W;curH=H;
- return `<svg xmlns="http://www.w3.org/2000/svg" width="${W*(c.z||1)}" height="${H*(c.z||1)}" viewBox="0 0 ${W} ${H}"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" style="fill:${c.ink}"/></marker></defs>${c.bg?`<rect width="100%" height="100%" fill="${c.bg}"/>`:''}${o}</svg>`;
+ const W=maxX+30,H=root.h+36;curW=W;curH=H;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${W*(c.z||1)}" height="${H*(c.z||1)}" viewBox="0 0 ${W} ${H}"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1.5L8.5 5L1 8.5" style="fill:none;stroke:${c.ink};stroke-width:1.2"/></marker></defs>${c.bg?`<rect width="100%" height="100%" fill="${c.bg}"/>`:''}${o}</svg>`;
 }
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&quot;'==0?'':'&gt;');
 function draw(){const cv=document.getElementById('cv');cv.innerHTML=build({ink:'var(--ink)',acc:'var(--acc)',accbg:'var(--accbg)',ui:true,z});document.getElementById('zl').textContent=Math.round(z*100)+'%'}
@@ -114,7 +114,7 @@ function panel(){
  ${t.systems.map(s=>`<div class="sys"><label style="margin-top:0">System name (${s.terms.length} terms)</label>
  <textarea data-s="${s.id}" rows="${(s.name||'').split('\n').length}" style="resize:none" placeholder="e.g. MOOD (optional)">${esc(s.name||'')}</textarea>${fields(s,s.id)}
  <div class="row"><button data-add="${s.id}">+ Term</button><button class="danger" data-ds="${s.id}">Remove system</button></div></div>`).join('')}
- <div class="row" style="margin-top:12px"><button id="as">+ Add system</button>${f.ps?'<button id="sib">+ Sibling term</button><button id="dt" class="danger">Delete term</button>':''}</div>
+ <div class="row" style="margin-top:12px"><button id="as">+ Add system</button><button id="ao">+ Open arrow</button>${f.ps?'<button id="sib">+ Sibling term</button><button id="dt" class="danger">Delete term</button>':''}</div>
  <div class="hint">Click any term to select it. Add a system to a term to branch further right. A term with two or more systems gets the curly brace (simultaneous choices). Type “–” for an unmarked option. Hover a term or system name in the diagram to see its information.</div>`;
  const lb=p.querySelector('#lb');lb.onfocus=snap;lb.oninput=e=>{t.label=e.target.value;draw()};nl(lb);
  p.querySelectorAll('[data-s]').forEach(i=>{i.onfocus=snap;i.oninput=e=>{findSys(i.dataset.s).name=e.target.value;draw()};nl(i)});
@@ -123,6 +123,7 @@ function panel(){
  p.querySelectorAll('textarea[data-f]').forEach(a=>{a.onfocus=snap;a.oninput=e=>{const o=findSys(a.dataset.o)||find(a.dataset.o).t;o[a.dataset.f]=e.target.value;draw()}});
  p.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{snap();const s=findSys(b.dataset.add);const k=N('term');s.terms.push(k);sel=k.id;all()});
  p.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{snap();t.systems=t.systems.filter(s=>s.id!==b.dataset.ds);all()});
+ p.querySelector('#ao').onclick=()=>{snap();t.systems.push(S('',[]));all()};
  p.querySelector('#as').onclick=()=>{snap();const a=N('option 1'),b=N('option 2');t.systems.push(S('',[a,b]));sel=a.id;all()};
  if(f.ps){p.querySelector('#sib').onclick=()=>{snap();const k=N('term');f.ps.terms.splice(f.ps.terms.indexOf(t)+1,0,k);sel=k.id;all()};
   p.querySelector('#dt').onclick=()=>{snap();f.ps.terms=f.ps.terms.filter(k=>k!==t);if(!f.ps.terms.length){const g=find(f.pn.id);f.pn.systems=f.pn.systems.filter(s=>s!==f.ps)}sel=f.pn.id;all()}}
